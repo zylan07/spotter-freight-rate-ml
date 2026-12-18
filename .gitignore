@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+.local_review/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
+*.tmp
+*.log
+freight-rate-ml-assessment*.pdf

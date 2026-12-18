@@ -1,0 +1,102 @@
+seed: 42
+
+paths:
+  train_data: "data/train_test.csv"
+  validation_data: "data/validation.csv"
+  validation_template: "data/validation_predictions_template.csv"
+  december_inputs: "data/december_chart_inputs.csv"
+  validation_predictions: "validation_predictions.csv"
+  scorer_script: "score.py"
+  scorer_output_dir: "scorer_results"
+  artifacts_dir: "artifacts"
+  figures_dir: "artifacts/figures"
+  cv_results_csv: "artifacts/cv_results.csv"
+  stress_results_csv: "artifacts/stress_test_results.csv"
+  slice_results_csv: "artifacts/slice_metrics.csv"
+  metrics_json: "artifacts/metrics.json"
+  report_path: "report/Spotter_Freight_Rate_Report.docx"
+
+cleaning:
+  rpm_min: 1.2
+  rpm_max: 4.0
+  min_haversine_miles: 5.0
+  circuity_clip_quantile: 0.995
+  reference_date: "2025-01-01"
+  quarter_ends:
+    - "2025-03-31"
+    - "2025-06-30"
+    - "2025-09-30"
+    - "2025-12-31"
+  qe_tau_days: 10.0
+  qe_ramp_window_days: 14
+
+cv:
+  folds:
+    - name: "Fold 1: Jan-Jun -> Jul-Aug"
+      train_end: "2025-07-01"
+      val_start: "2025-07-01"
+      val_end: "2025-09-01"
+    - name: "Fold 2: Jan-Aug -> Sep-Oct"
+      train_end: "2025-09-01"
+      val_start: "2025-09-01"
+      val_end: "2025-11-01"
+  stress_test:
+    name: "Stress Test: Sep-Oct + 8 Unseen Cities"
+    train_end: "2025-09-01"
+    val_start: "2025-09-01"
+    val_end: "2025-11-01"
+    held_out_cities:
+      - "Buffalo"
+      - "Memphis"
+      - "Denver"
+      - "Phoenix"
+      - "Tampa"
+      - "Portland"
+      - "Toledo"
+      - "Austin"
+    city_te_smoothing: 30.0
+
+models:
+  huber_linear:
+    target_mode: "log_rpm"
+    max_iter: 500
+    alpha: 1.0
+    epsilon: 1.35
+  hist_gb:
+    loss: "absolute_error"
+    max_iter: 300
+    learning_rate: 0.05
+    max_leaf_nodes: 45
+    min_samples_leaf: 25
+  lightgbm:
+    objective: "huber"
+    alpha: 1.0
+    n_estimators: 450
+    learning_rate: 0.04
+    num_leaves: 45
+    min_child_samples: 25
+    subsample: 0.85
+    colsample_bytree: 0.85
+    n_jobs: 4
+  hybrid_trend_lgbm:
+    target_mode: "log_rpm"
+    huber_max_iter: 500
+    huber_alpha: 1.0
+    huber_epsilon: 1.35
+    lgbm_objective: "huber"
+    lgbm_alpha: 1.0
+    n_estimators: 450
+    learning_rate: 0.04
+    num_leaves: 45
+    min_child_samples: 25
+    subsample: 0.85
+    colsample_bytree: 0.85
+    n_jobs: 4
+
+palette:
+  freight_teal: "#064A56"
+  highway_slate: "#1E293B"
+  signal_amber: "#D97706"
+  route_rust: "#B45309"
+  steel_gray: "#64748B"
+  soft_bg: "#F8FAFC"
